@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, SectionList, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ApiError } from '@/api/client';
 import {
@@ -358,30 +358,28 @@ export default function AddWorkout() {
 
         {sections.length > 0 ? (
           <View style={[styles.picker, { borderColor: t.border, backgroundColor: t.card }]}>
-            <SectionList
-              sections={sections}
-              keyExtractor={(e) => e.id}
-              nestedScrollEnabled
-              keyboardShouldPersistTaps="handled"
-              stickySectionHeadersEnabled
-              initialNumToRender={24}
-              renderSectionHeader={({ section }) => (
-                <View style={[styles.sectionHeader, { backgroundColor: t.card }]}>
-                  <Caption>{section.title}</Caption>
+            {/* A plain ScrollView (not a SectionList): this sits inside the screen's ScrollView. */}
+            <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
+              {sections.map((section) => (
+                <View key={section.group}>
+                  <View style={[styles.sectionHeader, { backgroundColor: t.card }]}>
+                    <Caption>{section.title}</Caption>
+                  </View>
+                  {section.data.map((item) => (
+                    <Pressable
+                      key={item.id}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Add ${item.name}`}
+                      onPress={() => addExercise(item)}
+                      style={[styles.item, { borderColor: t.border }]}
+                    >
+                      <Text style={{ color: t.text, fontSize: fontSizes.body }}>{item.name}</Text>
+                      {pickedIds.has(item.id) ? <Caption>Added</Caption> : null}
+                    </Pressable>
+                  ))}
                 </View>
-              )}
-              renderItem={({ item }) => (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Add ${item.name}`}
-                  onPress={() => addExercise(item)}
-                  style={[styles.item, { borderColor: t.border }]}
-                >
-                  <Text style={{ color: t.text, fontSize: fontSizes.body }}>{item.name}</Text>
-                  {pickedIds.has(item.id) ? <Caption>Added</Caption> : null}
-                </Pressable>
-              )}
-            />
+              ))}
+            </ScrollView>
           </View>
         ) : results.isLoading ? (
           <Caption>Loading exercises...</Caption>
